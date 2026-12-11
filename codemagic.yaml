@@ -1,0 +1,53 @@
+# 厘查 · 原生查询 App（未签名 IPA，供全能签/个人证书签名安装）
+# Codemagic 免费层：mac_mini_m2
+
+workflows:
+  licha-unsigned:
+    name: 厘查 - 未签名 IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      vars:
+        XCODE_PROJECT: LiCha.xcodeproj
+        XCODE_SCHEME: LiCha
+        IPA_NAME: LiCha-unsigned.ipa
+
+    scripts:
+      - name: 准备 XcodeGen
+        script: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
+
+      - name: 生成 Xcode 工程
+        script: |
+          xcodegen generate --spec "$CM_BUILD_DIR/project.yml"
+          ls -la "$CM_BUILD_DIR/LiCha.xcodeproj"
+
+      - name: 编译归档（不签名）
+        script: |
+          xcodebuild \
+            -project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$CM_BUILD_DIR/build/LiCha.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM="" \
+            clean archive
+
+      - name: 打包 IPA
+        script: |
+          mkdir -p "$CM_BUILD_DIR/build/Payload"
+          cp -R "$CM_BUILD_DIR/build/LiCha.xcarchive/Products/Applications/LiCha.app" \
+                "$CM_BUILD_DIR/build/Payload/"
+          cd "$CM_BUILD_DIR/build"
+          zip -qry "$IPA_NAME" Payload
+          ls -lh "$IPA_NAME"
+          shasum -a 256 "$IPA_NAME"
+
+    artifacts:
+      - build/LiCha-unsigned.ipa
