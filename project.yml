@@ -1,0 +1,23 @@
+name: LiCha
+options:
+  bundleIdPrefix: com.garin
+  deploymentTarget: "15.0"
+  createIntermediateGroups: true
+settings:
+  IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  SWIFT_VERSION: "5.0"
+targets:
+  LiCha:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - Source
+      - Assets.xcassets
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.garin.licha
+      PRODUCT_NAME: LiCha
+      GENERATE_INFOPLIST_FILE: NO
+      INFOPLIST_FILE: Info.plist
+      SUPPORTED_PLATFORMS: iphoneos
